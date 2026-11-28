@@ -1,56 +1,4 @@
-#!/usr/bin/env python3
-"""My Secret Santa wish list — generator de site static pentru GitHub Pages.
-
-Rulează:  python build.py   ->  creează docs/index.html + docs/images/
-Editează doar OWNER și GIFTS. Pozele stau în folderul images/.
-"""
-import json
-import shutil
-from pathlib import Path
-
-OWNER = "Numele tău"
-
-# cat: plush | mugs | lights | squish | build | fun
-GIFTS = [
-    {"img": "01.webp", "cat": "plush",  "t": {"ro": "Plușul panda roșu", "en": "Red panda plush", "ru": "Плюшевая красная панда"}},
-    {"img": "07.webp", "cat": "plush",  "t": {"ro": "Pernuțe pisici", "en": "Kitty plushies", "ru": "Плюшевые котики"}},
-    {"img": "09.webp", "cat": "plush",  "t": {"ro": "Ursuleț mare de îmbrățișat, 60 cm", "en": "Huggable bear, 60 cm", "ru": "Большой мишка для объятий, 60 см"}},
-    {"img": "02.webp", "cat": "mugs",   "t": {"ro": "Cană rățușcă cu pălărie", "en": "Duck mug with straw hat", "ru": "Кружка-утка в соломенной шляпке"}},
-    {"img": "05.webp", "cat": "mugs",   "t": {"ro": "Căni pisică", "en": "Cat mugs", "ru": "Кружки-кошки"}},
-    {"img": "08.webp", "cat": "lights", "t": {"ro": "Lampă LED spirală", "en": "Spiral LED lamp", "ru": "Спиральная LED-лампа"}},
-    {"img": "11.webp", "cat": "lights", "t": {"ro": "Lampă cu apus de soare", "en": "Sunset projection lamp", "ru": "Лампа «закат»"}},
-    {"img": "04.webp", "cat": "squish", "t": {"ro": "Axolotl roz squishy", "en": "Pink axolotl squishy", "ru": "Розовый аксолотль-сквиши"}},
-    {"img": "10.webp", "cat": "squish", "t": {"ro": "Cub squishy cu fulgi de nea", "en": "Snowflake squishy cube", "ru": "Сквиши-кубик со снежинками"}},
-    {"img": "06.webp", "cat": "build",  "t": {"ro": "Buchet de flori din cuburi", "en": "Building-block flower bouquet", "ru": "Букет из конструктора"}},
-    {"img": "12.webp", "cat": "build",  "t": {"ro": "Mașină sport neagră (set de construcție)", "en": "Black sports car building kit", "ru": "Чёрный спорткар-конструктор"}},
-    {"img": "03.webp", "cat": "fun",    "t": {"ro": "Unt, 4 oz", "en": "Sticks of butter", "ru": "Пачки масла"}},
-]
-
-I18N = {
-    "ro": {
-        "from": "Pentru Secret Santa, de la", "tap": "atinge un cadou ca să-l deschizi",
-        "intro": "Acestea sunt idei despre ce mi-ar plăcea să primesc; nu e nevoie să fie ceva identic. În plus, iubesc tot ce are legătură cu KUROMI și cu pisicuțele, și tot ce este drăgălaș.",
-        "all": "Toate", "openAll": "Deschide tot", "open": "Cadoul",
-        "end": "Alege ceva din listă și Secret Santa-ul tău e gata. 🎅",
-        "cats": {"plush": "Plușuri", "mugs": "Căni", "lights": "Lumini", "squish": "Squishy", "build": "Construcții", "fun": "Haioase"},
-    },
-    "en": {
-        "from": "For my Secret Santa, from", "tap": "tap a gift to unwrap it",
-        "intro": "These are ideas of what I'd love to get. It doesn't have to be exactly the same. I also love anything with KUROMI or kitties, and anything cute.",
-        "all": "All", "openAll": "Unwrap all", "open": "Gift",
-        "end": "Pick anything from the list and your Secret Santa is all set. 🎅",
-        "cats": {"plush": "Plushies", "mugs": "Mugs", "lights": "Lights", "squish": "Squishy", "build": "Build kits", "fun": "Just for fun"},
-    },
-    "ru": {
-        "from": "Для Тайного Санты, от", "tap": "нажми на подарок, чтобы развернуть",
-        "intro": "Вот идеи того, что мне хотелось бы получить; необязательно что-то точно такое же. А ещё я обожаю всё, что связано с KUROMI и котиками, и вообще всё милое.",
-        "all": "Все", "openAll": "Развернуть все", "open": "Подарок",
-        "end": "Выбери что-нибудь из списка, и твой Тайный Санта готов. 🎅",
-        "cats": {"plush": "Мягкие игрушки", "mugs": "Кружки", "lights": "Светильники", "squish": "Сквиши", "build": "Конструкторы", "fun": "Для смеха"},
-    },
-}
-
-TEMPLATE = r"""<!doctype html>
+<!doctype html>
 <html lang="ro">
 <head>
 <meta charset="utf-8">
@@ -63,7 +11,7 @@ TEMPLATE = r"""<!doctype html>
 :root{--night:#1a1030;--night2:#2a1a4a;--cran:#c2273d;--pink:#ff7ab8;--violet:#8a5be0;--gold:#e8b84a;--snow:#f7f3ec;--spruce:#1f6b5c;--kraft:#c9a27a;
 --display:"Bagel Fat One","Trebuchet MS",sans-serif;--body:"Bricolage Grotesque",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--night)}
+html{background:var(--night);overflow-x:clip}
 body{margin:0;min-height:100vh;color:var(--snow);font-family:var(--body);font-size:1.05rem;line-height:1.55;
 background:radial-gradient(1200px 700px at 50% -10%,var(--night2),var(--night));overflow-x:hidden}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
@@ -97,7 +45,7 @@ padding:.45rem 1rem;border-radius:999px;cursor:pointer}
 .bar .all{border-color:var(--pink);color:var(--pink)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2.6rem 1.6rem}
-.gift{all:unset;display:block;position:relative;aspect-ratio:1/1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift{position:relative;display:block;aspect-ratio:1/1;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 .gift[hidden]{display:none}
 .gift:focus-visible{outline:3px solid var(--snow);outline-offset:6px}
 .box{position:absolute;left:3%;right:3%;bottom:0;height:78%;background:var(--wrap);border-radius:6px;overflow:hidden;
@@ -108,10 +56,13 @@ box-shadow:0 6px 10px rgba(0,0,0,.3);transition:transform .7s cubic-bezier(.3,1.
 .lid::before{content:"";position:absolute;top:0;bottom:0;left:43%;width:14%;background:var(--ribbon)}
 .lid::after{content:"";position:absolute;left:50%;top:-34px;width:70px;height:40px;margin-left:-35px;
 background:radial-gradient(circle at 25% 60%,var(--ribbon) 0 17px,transparent 18px),radial-gradient(circle at 75% 60%,var(--ribbon) 0 17px,transparent 18px)}
-.inside{position:absolute;inset:0;opacity:0;transition:opacity .4s .25s;z-index:3;background:var(--snow)}
-.inside img{width:100%;height:100%;object-fit:cover;display:block}
-.inside span{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .8rem .7rem;text-align:left;font-weight:600;line-height:1.2;
-color:var(--snow);background:linear-gradient(transparent,rgba(26,16,48,.92))}
+.inside{position:absolute;inset:0;opacity:0;transition:opacity .4s .25s;z-index:3;background:var(--snow);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1rem 1.1rem 1.3rem}
+.ttl{font-weight:600;font-size:1.15rem;line-height:1.25;color:var(--night);user-select:none}
+.buy{font-weight:600;font-size:1rem;color:var(--snow);background:var(--cran);border-radius:999px;padding:.55rem 1.15rem;
+text-decoration:none;cursor:pointer;box-shadow:0 4px 12px rgba(194,39,61,.35)}
+.buy:hover{background:#a81d31}
+.buy:focus-visible{outline:3px solid var(--night);outline-offset:3px}
 .gift.open .box::before{opacity:0}
 .gift.open .inside{opacity:1}
 .gift.open .lid{transform:translate(18%,-90%) rotate(14deg);opacity:0}
@@ -133,7 +84,7 @@ color:var(--snow);background:linear-gradient(transparent,rgba(26,16,48,.92))}
     <div class="tag">
       <p data-k="from"></p>
       <h1>My Secret Santa wish list</h1>
-      <p><b>__OWNER__</b> · <span data-k="tap"></span></p>
+      <p><b>Numele tău</b> · <span data-k="tap"></span></p>
     </div>
   </header>
   <div class="note"><p data-k="intro"></p></div>
@@ -143,8 +94,8 @@ color:var(--snow);background:linear-gradient(transparent,rgba(26,16,48,.92))}
 </main>
 
 <script>
-const GIFTS = __GIFTS__;
-const T = __I18N__;
+const GIFTS = [{"url": "https://share.temu.com/Zn7aZsEm32B", "cat": "plush", "t": {"ro": "Plușul panda roșu", "en": "Red panda plush", "ru": "Плюшевая красная панда"}}, {"url": "https://share.temu.com/jxogOitmgbB", "cat": "plush", "t": {"ro": "Ursuleț mare de îmbrățișat, 60 cm", "en": "Huggable bear, 60 cm", "ru": "Большой мишка для объятий, 60 см"}}, {"url": "https://share.temu.com/4bSEPXfXJPB", "cat": "plush", "t": {"ro": "Pernuțe pisici", "en": "Kitty plushies", "ru": "Плюшевые котики"}}, {"url": "https://share.temu.com/rRgVKlxSMaB", "cat": "fun", "t": {"ro": "Unt, 4 oz", "en": "Sticks of butter", "ru": "Пачки масла"}}, {"url": "https://share.temu.com/mICDHpMVYFB", "cat": "squish", "t": {"ro": "Cub squishy cu fulgi de nea", "en": "Snowflake squishy cube", "ru": "Сквиши-кубик со снежинками"}}, {"url": "https://share.temu.com/t33RWGCA6JB", "cat": "squish", "t": {"ro": "Axolotl roz squishy", "en": "Pink axolotl squishy", "ru": "Розовый аксолотль-сквиши"}}, {"url": "https://share.temu.com/rsCEmGu7sOB", "cat": "mugs", "t": {"ro": "Căni pisică", "en": "Cat mugs", "ru": "Кружки-кошки"}}, {"url": "https://share.temu.com/kcvj8mQE5vB", "cat": "mugs", "t": {"ro": "Cană rățușcă cu pălărie", "en": "Duck mug with straw hat", "ru": "Кружка-утка в соломенной шляпке"}}, {"url": "https://share.temu.com/7oElc68FXkB", "cat": "flowers", "t": {"ro": "Buchet de flori eterne cu vază", "en": "Eternal flower bouquet with vase", "ru": "Букет вечных цветов с вазой"}}, {"url": "https://share.temu.com/k2qz1FEvHBB", "cat": "lights", "t": {"ro": "Lampă LED spirală", "en": "Spiral LED lamp", "ru": "Спиральная LED-лампа"}}, {"url": "https://share.temu.com/uZDtlrGHyGB", "cat": "lights", "t": {"ro": "Lampă cu apus de soare", "en": "Sunset projection lamp", "ru": "Лампа «закат»"}}, {"url": "https://share.temu.com/oV20FppdzWB", "cat": "flowers", "t": {"ro": "Trandafir etern în clopot de sticlă", "en": "Eternal rose in glass dome", "ru": "Вечная роза в стеклянном куполе"}}, {"url": "https://share.temu.com/Y1Z4tFSeXkB", "cat": "build", "t": {"ro": "Mașină sport neagră (set de construcție)", "en": "Black sports car building kit", "ru": "Чёрный спорткар-конструктор"}}];
+const T = {"ro": {"from": "Pentru Secret Santa, de la", "tap": "atinge un cadou ca să-l deschizi", "intro": "Acestea sunt idei despre ce mi-ar plăcea să primesc; nu e nevoie să fie ceva identic. În plus, iubesc tot ce are legătură cu KUROMI și cu pisicuțele, și tot ce este drăgălaș.", "all": "Toate", "openAll": "Deschide tot", "open": "Cadoul", "buy": "Vezi pe Temu", "end": "Alege ceva din listă și Secret Santa-ul tău e gata. 🎅", "cats": {"plush": "Plușuri", "mugs": "Căni", "lights": "Lumini", "squish": "Squishy", "build": "Construcții", "flowers": "Flori", "fun": "Haioase"}}, "en": {"from": "For my Secret Santa, from", "tap": "tap a gift to unwrap it", "intro": "These are ideas of what I'd love to get. It doesn't have to be exactly the same. I also love anything with KUROMI or kitties, and anything cute.", "all": "All", "openAll": "Unwrap all", "open": "Gift", "buy": "View on Temu", "end": "Pick anything from the list and your Secret Santa is all set. 🎅", "cats": {"plush": "Plushies", "mugs": "Mugs", "lights": "Lights", "squish": "Squishy", "build": "Build kits", "flowers": "Flowers", "fun": "Just for fun"}}, "ru": {"from": "Для Тайного Санты, от", "tap": "нажми на подарок, чтобы развернуть", "intro": "Вот идеи того, что мне хотелось бы получить; необязательно что-то точно такое же. А ещё я обожаю всё, что связано с KUROMI и котиками, и вообще всё милое.", "all": "Все", "openAll": "Развернуть все", "open": "Подарок", "buy": "Смотреть на Temu", "end": "Выбери что-нибудь из списка, и твой Тайный Санта готов. 🎅", "cats": {"plush": "Мягкие игрушки", "mugs": "Кружки", "lights": "Светильники", "squish": "Сквиши", "build": "Конструкторы", "flowers": "Цветы", "fun": "Для смеха"}}};
 const WRAPS = [["#c2273d","#e8b84a"],["#8a5be0","#ff7ab8"],["#1f6b5c","#f7f3ec"],["#ff7ab8","#8a5be0"],["#c9a27a","#c2273d"],["#2a3f8f","#e8b84a"]];
 const grid = document.getElementById("grid"), bar = document.getElementById("bar");
 let lang = "ro", filter = "all";
@@ -152,22 +103,28 @@ let lang = "ro", filter = "all";
 try { lang = localStorage.getItem("lang"); } catch (e) {}
 if (!T[lang]) { const n = (navigator.language || "ro").slice(0, 2); lang = T[n] ? n : "ro"; }
 
-/* cadouri */
+/* cadouri: caseta se deschide la click; linkul Temu e înăuntru */
 const items = GIFTS.map((w, i) => {
   const [wrap, ribbon] = WRAPS[i % WRAPS.length];
-  const g = document.createElement("button");
-  g.className = "gift"; g.type = "button"; g.setAttribute("aria-expanded", "false");
+  const g = document.createElement("div");
+  g.className = "gift"; g.tabIndex = 0; g.setAttribute("role", "button");
+  g.setAttribute("aria-expanded", "false");
   g.style.setProperty("--wrap", wrap); g.style.setProperty("--ribbon", ribbon);
   const box = document.createElement("div"); box.className = "box";
   const ins = document.createElement("div"); ins.className = "inside";
-  const img = document.createElement("img"); img.src = "images/" + w.img; img.alt = ""; img.loading = "lazy";
-  const cap = document.createElement("span");
-  ins.append(img, cap); box.append(ins);
+  const ttl = document.createElement("span"); ttl.className = "ttl";
+  const buy = document.createElement("a"); buy.className = "buy";
+  buy.href = w.url; buy.target = "_blank"; buy.rel = "noopener";
+  buy.addEventListener("click", e => e.stopPropagation());
+  ins.append(ttl, buy); box.append(ins);
   const lid = document.createElement("div"); lid.className = "lid";
   g.append(box, lid);
   g.addEventListener("click", () => toggle(g));
+  g.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target === g) { e.preventDefault(); toggle(g); }
+  });
   grid.append(g);
-  return {g, cap, w};
+  return {g, ttl, buy, w};
 });
 
 /* filtre */
@@ -192,7 +149,12 @@ function applyLang() {
   document.querySelectorAll("[data-k]").forEach(el => el.textContent = t[el.dataset.k]);
   chips.forEach(b => b.textContent = b.dataset.f === "all" ? t.all : t.cats[b.dataset.f]);
   allBtn.textContent = t.openAll;
-  items.forEach((o, i) => { o.cap.textContent = o.w.t[lang]; o.g.setAttribute("aria-label", t.open + " " + (i + 1) + ": " + o.w.t[lang]); });
+  items.forEach((o, i) => {
+    o.ttl.textContent = o.w.t[lang];
+    o.buy.textContent = t.buy + " ↗";
+    o.buy.setAttribute("aria-label", o.w.t[lang] + " — Temu");
+    o.g.setAttribute("aria-label", t.open + " " + (i + 1) + ": " + o.w.t[lang]);
+  });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
   try { localStorage.setItem("lang", lang); } catch (e) {}
 }
@@ -236,50 +198,3 @@ applyLang(); applyFilter();
 </script>
 </body>
 </html>
-"""
-
-
-def main():
-    root = Path(__file__).parent
-    out = root / "docs"
-    (out / "images").mkdir(parents=True, exist_ok=True)
-    for f in (root / "images").glob("*"):
-        shutil.copy(f, out / "images" / f.name)
-    page = (TEMPLATE
-            .replace("__OWNER__", OWNER)
-            .replace("__GIFTS__", json.dumps(GIFTS, ensure_ascii=False))
-            .replace("__I18N__", json.dumps(I18N, ensure_ascii=False)))
-    (out / "index.html").write_text(page, encoding="utf-8")
-    print("Gata: docs/index.html")
-
-
-if __name__ == "__main__":
-    main()
-name: Deploy wish list
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python build.py
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - uses: actions/deploy-pages@v4
